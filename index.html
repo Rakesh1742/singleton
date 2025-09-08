@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>🌟 Creational Design Patterns — Singleton Demo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg,#00c6ff,#0072ff);
+      color: #333;
+    }
+    header {
+      text-align: center;
+      background: linear-gradient(90deg,#141e30,#243b55);
+      padding: 20px;
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    nav {
+      text-align: center;
+      margin: 15px 0;
+    }
+    nav button {
+      padding: 10px 20px;
+      margin: 6px;
+      border: none;
+      border-radius: 8px;
+      background: #ff6b3d;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    nav button i { margin-right: 6px; }
+    nav button:hover { background:#e65b2e; }
+    .container { max-width: 1000px; margin: auto; padding: 20px; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 6px 15px rgba(0,0,0,.15);
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+    .card.active { display: block; }
+    @keyframes fadeIn { from {opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+    h2 { margin-top:0; color:#0072ff; }
+    input, select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin: 6px;
+    }
+    button.action {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #0072ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button.action i { margin-right: 5px; }
+    button.action:hover { background:#005bd1; }
+    .output {
+      margin-top: 15px;
+      background: #f7f9fc;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 14px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.05);
+    }
+    .config {
+      background: #333;
+      color: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .menu-item label {
+      flex: 1;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header><i class="fa-solid fa-cubes"></i> Creational Design Patterns — Singleton Demo</header>
+  
+  <nav>
+    <button onclick="showTab('food')"><i class="fa-solid fa-burger"></i>Food Delivery</button>
+    <button onclick="showTab('bank')"><i class="fa-solid fa-building-columns"></i>Banking</button>
+    <button onclick="showTab('ecom')"><i class="fa-solid fa-cart-shopping"></i>E-Commerce</button>
+    <button onclick="showTab('ride')"><i class="fa-solid fa-taxi"></i>Ride-Hailing</button>
+  </nav>
+
+  <div class="container">
+    <!-- Food Delivery -->
+    <div id="food" class="card active">
+      <h2><i class="fa-solid fa-utensils"></i> Food Delivery App — AppConfig</h2>
+      <p>Select items from the menu and place an order:</p>
+      <div class="menu-item"><input type="checkbox" value="Pizza:300" id="pizza"><label for="pizza">🍕 Pizza — ₹300</label></div>
+      <div class="menu-item"><input type="checkbox" value="Burger:150" id="burger"><label for="burger">🍔 Burger — ₹150</label></div>
+      <div class="menu-item"><input type="checkbox" value="Pasta:200" id="pasta"><label for="pasta">🍝 Pasta — ₹200</label></div>
+      <div class="menu-item"><input type="checkbox" value="Coke:50" id="coke"><label for="coke">🥤 Coke — ₹50</label></div>
+      <button class="action" onclick="placeOrder()"><i class="fa-solid fa-receipt"></i> Place Order</button>
+      <div class="output" id="foodOut">Select items and click Place Order.</div>
+    </div>
+
+    <!-- Banking -->
+    <div id="bank" class="card">
+      <h2><i class="fa-solid fa-building-columns"></i> Banking App — BankServer</h2>
+      <input type="text" id="userBank" placeholder="User Name">
+      <input type="number" id="amount" placeholder="Amount">
+      <button class="action" onclick="deposit()"><i class="fa-solid fa-arrow-down"></i>Deposit</button>
+      <button class="action" onclick="withdraw()"><i class="fa-solid fa-arrow-up"></i>Withdraw</button>
+      <button class="action" onclick="showBank()"><i class="fa-solid fa-list"></i>Show Transactions</button>
+      <div class="output" id="bankOut">No transactions yet.</div>
+    </div>
+
+    <!-- E-Commerce -->
+    <div id="ecom" class="card">
+      <h2><i class="fa-solid fa-cart-shopping"></i> E-Commerce App — ShoppingCart</h2>
+      <input type="text" id="item" placeholder="Item name">
+      <button class="action" onclick="addItem()"><i class="fa-solid fa-plus"></i>Add to Cart</button>
+      <button class="action" onclick="showCart()"><i class="fa-solid fa-eye"></i>Show Cart</button>
+      <div class="output" id="cartOut">Cart is empty.</div>
+    </div>
+
+    <!-- Ride-Hailing -->
+    <div id="ride" class="card">
+      <h2><i class="fa-solid fa-taxi"></i> Ride-Hailing App — RideManager</h2>
+      <input type="text" id="rideUser" placeholder="Your Name">
+      <input type="text" id="pickup" placeholder="Pickup">
+      <input type="text" id="drop" placeholder="Drop">
+      <button class="action" onclick="startRide()"><i class="fa-solid fa-play"></i>Start Ride</button>
+      <button class="action" onclick="showRides()"><i class="fa-solid fa-eye"></i>Show Rides</button>
+      <div class="output" id="rideOut">No rides yet.</div>
+    </div>
+  </div>
+
+  <script>
+    // --- Food Delivery Singleton ---
+    const AppConfig = (function(){
+      let instance;
+      function init(){
+        return { currency:"INR", taxRate:0.18, discount:0.10, created: new Date().toLocaleTimeString() };
+      }
+      return { getInstance(){ if(!instance) instance=init(); return instance; } };
+    })();
+
+    function placeOrder(){
+      let config = AppConfig.getInstance();
+      let selected = [...document.querySelectorAll('#food input[type=checkbox]:checked')]
+                      .map(i => i.value.split(":"));
+      if(selected.length===0){
+        document.getElementById("foodOut").innerText = "⚠️ Please select at least one item.";
+        return;
+      }
+      let items = selected.map(s=>s[0]);
+      let subtotal = selected.reduce((sum,s)=>sum+parseInt(s[1]),0);
+      let discount = subtotal>500 ? subtotal*config.discount : 0;
+      let tax = (subtotal-discount)*config.taxRate;
+      let total = subtotal-discount+tax;
+
+      document.getElementById("foodOut").innerHTML =
+        `<b>Items:</b> ${items.join(", ")}<br>
+         <b>Subtotal:</b> ₹${subtotal}<br>
+         <b>Discount:</b> -₹${discount.toFixed(2)}<br>
+         <b>Tax (${config.taxRate*100}%):</b> +₹${tax.toFixed(2)}<br>
+         <b>Total Payable:</b> ₹${total.toFixed(2)}<br>
+         <div class="config"><i class="fa-solid fa-gear"></i> Singleton Config — Created At: ${config.created}</div>`;
+    }
+
+    // --- Banking Singleton ---
+    const BankServer = (function(){
+      let instance;
+      function init(){ return {id:Math.random().toString(36).substr(2,6), transactions:[], balance:0}; }
+      return { getInstance(){ if(!instance) instance=init(); return instance; } };
+    })();
+
+    function deposit(){
+      let user = document.getElementById("userBank").value;
+      let amt = parseFloat(document.getElementById("amount").value);
+      if(!user || !amt){alert("Fill all fields");return;}
+      let bank = BankServer.getInstance();
+      bank.balance+=amt;
+      bank.transactions.push(`${user} deposited ₹${amt}`);
+      showBank();
+    }
+    function withdraw(){
+      let user=document.getElementById("userBank").value;
+      let amt=parseFloat(document.getElementById("amount").value);
+      if(!user || !amt){alert("Fill all fields");return;}
+      let bank=BankServer.getInstance();
+      if(bank.balance>=amt){
+        bank.balance-=amt;
+        bank.transactions.push(`${user} withdrew ₹${amt}`);
+      } else { alert("Insufficient balance!"); }
+      showBank();
+    }
+    function showBank(){
+      let bank=BankServer.getInstance();
+      document.getElementById("bankOut").innerHTML =
+        `<b>Balance:</b> ₹${bank.balance}<br><b>Transactions:</b><ul>${bank.transactions.map(t=>`<li>${t}</li>`).join("")}</ul><div class="config"><i class="fa-solid fa-server"></i> BankServer ID: ${bank.id}</div>`;
+    }
+
+    // --- E-Commerce Singleton ---
+    const ShoppingCart = (function(){
+      let instance;
+      function init(){ return {id:Math.random().toString(36).substr(2,6), items:[]}; }
+      return { getInstance(){ if(!instance) instance=init(); return instance; } };
+    })();
+
+    function addItem(){
+      let item=document.getElementById("item").value;
+      if(!item){alert("Enter item");return;}
+      let cart=ShoppingCart.getInstance();
+      cart.items.push(item);
+      showCart();
+    }
+    function showCart(){
+      let cart=ShoppingCart.getInstance();
+      document.getElementById("cartOut").innerHTML =
+        `<b>Items:</b> ${cart.items.join(", ") || "No items"}<div class="config"><i class="fa-solid fa-cart-arrow-down"></i> Cart ID: ${cart.id}</div>`;
+    }
+
+    // --- Ride-Hailing Singleton ---
+    const RideManager = (function(){
+      let instance;
+      function init(){ return {id:Math.random().toString(36).substr(2,6), rides:[]}; }
+      return { getInstance(){ if(!instance) instance=init(); return instance; } };
+    })();
+
+    function startRide(){
+      let user=document.getElementById("rideUser").value;
+      let p=document.getElementById("pickup").value;
+      let d=document.getElementById("drop").value;
+      if(!user||!p||!d){alert("Fill all fields");return;}
+      let rm=RideManager.getInstance();
+      rm.rides.push(`${user}: ${p} → ${d} @ ${new Date().toLocaleTimeString()}`);
+      showRides();
+    }
+    function showRides(){
+      let rm=RideManager.getInstance();
+      document.getElementById("rideOut").innerHTML =
+        `<b>Rides:</b><ul>${rm.rides.map(r=>`<li>${r}</li>`).join("")||"No rides"}</ul><div class="config"><i class="fa-solid fa-taxi"></i> RideManager ID: ${rm.id}</div>`;
+    }
+
+    // --- Tab Switch ---
+    function showTab(tab){
+      document.querySelectorAll(".card").forEach(c=>c.classList.remove("active"));
+      document.getElementById(tab).classList.add("active");
+    }
+  </script>
+</body>
+</html>
